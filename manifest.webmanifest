@@ -1,0 +1,15 @@
+{
+  "name": "Quản lý ATA",
+  "short_name": "Quản lý ATA",
+  "description": "Chấm công, nghỉ phép, công việc khách hàng – Công ty CP Tư vấn Thuế ATA",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#162d6e",
+  "icons": [
+    { "src": "https://tuvanthueata.vn/wp-content/uploads/2025/07/cropped-cropped-logo-removebg-preview-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "https://tuvanthueata.vn/wp-content/uploads/2025/07/cropped-cropped-logo-removebg-preview.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
