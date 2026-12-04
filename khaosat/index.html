@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#162d6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quản lý ATA">
+<title>Khảo sát dịch vụ – ATA</title>
+<!-- Kết nối sớm tới máy chủ Google để app tải nhanh hơn -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="https://tuvanthueata.vn/wp-content/uploads/2025/07/cropped-cropped-logo-removebg-preview-192x192.png">
+<link rel="apple-touch-icon" href="https://tuvanthueata.vn/wp-content/uploads/2025/07/cropped-cropped-logo-removebg-preview-192x192.png">
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; overflow: hidden; height: 100%; }
+  #ata-app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  #ata-splash { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: #fff;
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #162d6e; transition: opacity .3s; }
+  #ata-splash.an { opacity: 0; pointer-events: none; }
+  #ata-splash .sp { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 24px; }
+  #ata-splash img { width: 112px; height: 112px; }
+  #ata-splash small { color: #5897ce; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
+  #ata-splash b { font-size: 20px; }
+  #ata-vong { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #e8f1fa; border-top-color: #162d6e; animation: q .9s linear infinite; }
+  @keyframes q { to { transform: rotate(360deg); } }
+  #ata-loi { color: #b3261e; font-size: 14px; max-width: 300px; margin: 0; }
+  #ata-thulai { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 12px 18px; background: #162d6e; color: #fff; cursor: pointer; }
+  #ata-cai { position: fixed; z-index: 6; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 440px; margin: 0 auto;
+    background: #162d6e; color: #fff; border-radius: 16px; padding: 14px 12px 14px 16px; display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 10px 30px rgba(22,45,110,.28); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.4; }
+  #ata-cai img { width: 40px; height: 40px; border-radius: 10px; background: #fff; flex: none; }
+  #ata-cai .tx { flex: 1; min-width: 0; }
+  #ata-cai .tx b { display: block; font-size: 15px; }
+  #ata-cai button { background: none; border: 0; color: #fff; opacity: .85; font-size: 24px; line-height: 1; padding: 4px 8px; cursor: pointer; flex: none; }
+  .ata-an { display: none !important; }
+</style>
+</head>
+<body>
+<!-- Khung app đặt đầu trang và gán link ngay → trình duyệt tải app Google ngay lập tức, không chờ gì khác -->
+<iframe id="ata-app" title="Quản lý ATA" allow="camera; clipboard-write; geolocation"></iframe>
+<script>
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbwnq8hLQLLSGG5MuoNS0faDy3el5y1SD88K6Xu_LIp7RunGIM0g1s9wtP_OI9zLzCB9/exec';
+  var APP_PAGE = 'khaosat';
+  function ataLink() { return APP_URL + '?' + (APP_PAGE ? 'page=' + APP_PAGE + '&' : '') + 't=' + Date.now(); }
+  if (navigator.onLine !== false) document.getElementById('ata-app').src = ataLink();
+</script>
+
+<div id="ata-splash">
+  <div class="sp">
+    <img src="https://tuvanthueata.vn/wp-content/uploads/2025/07/cropped-cropped-logo-removebg-preview-192x192.png" alt="Logo ATA" width="112" height="112">
+    <div><small>Đại lý thuế ATA</small><br><b>Khảo sát dịch vụ</b></div>
+    <div id="ata-vong"></div>
+    <p id="ata-loi" class="ata-an"></p>
+    <button id="ata-thulai" class="ata-an" type="button">Thử lại</button>
+  </div>
+</div>
+
+<div id="ata-cai" class="ata-an">
+  <img src="https://tuvanthueata.vn/wp-content/uploads/2025/07/cropped-cropped-logo-removebg-preview-192x192.png" alt="">
+  <div class="tx" id="ata-cai-tx"></div>
+  <button id="ata-cai-x" type="button" aria-label="Đóng">×</button>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var frame = $('ata-app'), daTai = false, hen;
+  function an(el, v) { el.classList.toggle('ata-an', v); }
+  function baoLoi(t) { an($('ata-vong'), true); $('ata-loi').textContent = t; an($('ata-loi'), false); an($('ata-thulai'), false); }
+  function choTai() {
+    clearTimeout(hen);
+    hen = setTimeout(function () { if (!daTai) baoLoi('Tải chậm hơn bình thường. Kiểm tra kết nối mạng rồi bấm Thử lại.'); }, 20000);
+  }
+  function moApp() {
+    daTai = false; an($('ata-loi'), true); an($('ata-thulai'), true); an($('ata-vong'), false);
+    $('ata-splash').classList.remove('an');
+    if (!navigator.onLine) return baoLoi('Điện thoại đang không có kết nối Internet. Hãy bật wifi công ty rồi thử lại.');
+    frame.src = ataLink();
+    choTai();
+  }
+  frame.addEventListener('load', function () {
+    if (!frame.getAttribute('src')) return;
+    daTai = true; clearTimeout(hen); $('ata-splash').classList.add('an');
+  });
+  $('ata-thulai').addEventListener('click', moApp);
+  window.addEventListener('online', function () { if (!daTai) moApp(); });
+  if (frame.getAttribute('src')) choTai(); else moApp();
+
+  // Gợi ý thêm vào màn hình chính
+  function luu(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var daCai = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /android/i.test(navigator.userAgent);
+  var hoiCai = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); hoiCai = e; });
+  if (APP_PAGE !== 'khaosat' && !daCai && luu('ata_an_goi_y') !== '1' && (ios || android)) { // trang khảo sát dành cho khách: không gợi ý cài app
+    $('ata-cai-tx').innerHTML = ios
+      ? '<b>Cài Quản lý ATA</b>Bấm nút Chia sẻ của Safari, chọn <b style="display:inline">Thêm vào MH chính</b>.'
+      : '<b>Cài Quản lý ATA</b>Bấm vào đây để cài, hoặc bấm dấu ⋮ của Chrome, chọn <b style="display:inline">Thêm vào màn hình chính</b>.';
+    an($('ata-cai'), false);
+    $('ata-cai-tx').addEventListener('click', function () { if (hoiCai) { hoiCai.prompt(); hoiCai = null; } });
+  }
+  $('ata-cai-x').addEventListener('click', function () { an($('ata-cai'), true); luu('ata_an_goi_y', '1'); });
+
+  // Lưu khung trang trên máy → lần sau mở trang hiện ngay, không chờ mạng
+  if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }
+})();
+</script>
+</body>
+</html>
